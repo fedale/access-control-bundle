@@ -1,0 +1,24 @@
+# Esempio di configurazione per l'app che installa il bundle.
+# Copiare in config/packages/fedale_access_control.yaml del progetto.
+fedale_access_control:
+
+  enabled: true
+
+  anonymous_access: false
+
+  super_admin_role: ROLE_SUPER_ADMIN
+
+  # allow | deny  -> policy applicata quando nessuna regola matcha
+  default_policy: deny
+
+  cache:
+    enabled: true
+    # id del pool PSR-6 usato per memorizzare le regole
+    pool: cache.app
+    # secondi di validita; null = nessuna scadenza (invalidare il pool a mano)
+    ttl: null
+
+  # 'doctrine' (built-in) oppure l'id di un servizio custom che
+  # implementa Fedale\AccessControlBundle\Contract\RuleProviderInterface
+  # (es. una sorgente YAML, API o Mongo).
+  provider: doctrine

@@ -25,6 +25,9 @@ class AccessControlEntity
     #[ORM\Column(length: 64)]
     private string $name = '';
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $reason = null;
+
     #[ORM\Column(length: 255)]
     private string $path = '';
 
@@ -75,6 +78,7 @@ class AccessControlEntity
         return new AccessRule(
 	    id: $this->id,
             name: $this->name,
+            reason: $this->reason ?? '',
             path: $this->path,
             host: $this->host,
             roles: $this->roles,
@@ -99,6 +103,18 @@ class AccessControlEntity
     public function setName(string $name): static
     {
         $this->name = trim($name);
+
+        return $this;
+    }
+
+    public function getReason(): ?string
+    {
+        return $this->reason;
+    }
+
+    public function setReason(?string $reason): static
+    {
+        $this->reason = $reason ? trim($reason) : null;
 
         return $this;
     }

@@ -8,7 +8,6 @@ use Fedale\AccessControlBundle\Contract\AccessMatcherInterface;
 use Fedale\AccessControlBundle\Enum\AccessDecision;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 
 final class AccessDecisionManager
     implements AccessDecisionManagerInterface
@@ -40,6 +39,15 @@ final class AccessDecisionManager
         $rule = $this->matcher->match($request);
 
         if (!$rule) {
+
+            // Nessuna regola: per gli utenti non autenticati il flag
+            // anonymousAccess ha la precedenza sulla default policy.
+            if (
+                !$this->config->anonymousAccess &&
+                null === $this->security->getUser()
+            ) {
+                return AccessDecision::DENY;
+            }
 
             return $this->config->defaultAllow
                 ? AccessDecision::ALLOW
