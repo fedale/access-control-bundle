@@ -35,6 +35,19 @@ keeps rule loading cheap.
 composer require fedale/access-control-bundle
 ```
 
+> **Not on Packagist yet.** Until the package is published, point Composer at the repository
+> directly in your application's `composer.json`:
+>
+> ```json
+> {
+>     "repositories": [
+>         { "type": "vcs", "url": "https://github.com/Fedale/FedaleAccessControlBundle" }
+>     ]
+> }
+> ```
+>
+> then run `composer require fedale/access-control-bundle:dev-main`.
+
 If you use **Symfony Flex**, the bundle is registered automatically. Otherwise, add it to
 `config/bundles.php`:
 

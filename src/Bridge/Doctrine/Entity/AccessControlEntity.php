@@ -9,12 +9,11 @@ use Fedale\AccessControlBundle\Dto\AccessRule;
 #[ORM\Entity(repositoryClass: AccessControlRepository::class)]
 #[ORM\Table(name: 'access_control')]
 #[ORM\HasLifecycleCallbacks]
-#[ORM\Index(columns: ['name'], name: 'idx_access_control_name')]
-#[ORM\Index(columns: ['path'], name: 'idx_access_control_path')]
-#[ORM\Index(columns: ['host'], name: 'idx_access_control_host')]
-#[ORM\Index(columns: ['allow'], name: 'idx_access_control_allow')]
-#[ORM\Index(columns: ['sort'], name: 'idx_access_control_sort')]
-#[ORM\Index(columns: ['active'], name: 'idx_access_control_active')]
+// Indice composito allineato a AccessControlRepository::findActive()
+// (WHERE active = true ORDER BY sort ASC). Gli indici a colonna singola su
+// boolean a bassa cardinalita (allow/active) o su colonne mai filtrate
+// (name/path/host) non venivano usati dal planner.
+#[ORM\Index(columns: ['active', 'sort'], name: 'idx_access_control_active_sort')]
 class AccessControlEntity
 {
     #[ORM\Id]

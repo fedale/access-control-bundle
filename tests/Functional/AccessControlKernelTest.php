@@ -230,7 +230,9 @@ final class AccessControlKernelTest extends TestCase
             'anonymous_access' => $config->anonymousAccess,
             'super_admin_role' => $config->superAdminRole,
             'default_policy' => $config->defaultAllow ? 'allow' : 'deny',
-            'cache' => ['enabled' => $config->cacheEnabled],
+            // La cache nei test funzionali si attiva passando un pool (vedi
+            // buildListener); di default resta spenta per non richiedere cache.app.
+            'cache' => ['enabled' => false],
         ];
     }
 

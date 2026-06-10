@@ -37,14 +37,12 @@ trait RuleFactory
         bool $anonymousAccess = true,
         string $superAdminRole = 'ROLE_SUPER_ADMIN',
         bool $defaultAllow = false,
-        bool $cacheEnabled = false,
     ): AccessControlConfig {
         return new AccessControlConfig(
             enabled: $enabled,
             anonymousAccess: $anonymousAccess,
             superAdminRole: $superAdminRole,
             defaultAllow: $defaultAllow,
-            cacheEnabled: $cacheEnabled,
         );
     }
 }

@@ -21,21 +21,20 @@ final class BundleExtensionTest extends TestCase
     {
         $container = $this->load([]);
 
-        // enabled, anonymousAccess, superAdminRole, defaultAllow(deny=false), cacheEnabled
+        // enabled, anonymousAccess, superAdminRole, defaultAllow(deny=false)
         self::assertSame(
-            [true, false, 'ROLE_SUPER_ADMIN', false, true],
+            [true, false, 'ROLE_SUPER_ADMIN', false],
             $container->getDefinition(AccessControlConfig::class)->getArguments(),
         );
     }
 
-    public function testDefaultPolicyAllowAndCacheEnabledFlagReflectedInConfig(): void
+    public function testDefaultPolicyAllowReflectedInConfig(): void
     {
-        $container = $this->load(['default_policy' => 'allow', 'cache' => ['enabled' => false]]);
+        $container = $this->load(['default_policy' => 'allow']);
 
         $args = $container->getDefinition(AccessControlConfig::class)->getArguments();
 
         self::assertTrue($args[3], 'defaultAllow');
-        self::assertFalse($args[4], 'cacheEnabled');
     }
 
     public function testDoctrineIsTheDefaultInnerProvider(): void

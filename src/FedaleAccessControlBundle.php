@@ -62,7 +62,6 @@ final class FedaleAccessControlBundle extends AbstractBundle
                 $config['anonymous_access'],
                 $config['super_admin_role'],
                 'allow' === $config['default_policy'],
-                $config['cache']['enabled'],
             ]);
 
         // Provider concreto (sorgente delle regole).

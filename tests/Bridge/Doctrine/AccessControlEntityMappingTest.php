@@ -19,6 +19,16 @@ use Doctrine\ORM\Tools\SchemaValidator;
 #[CoversClass(AccessControlEntity::class)]
 final class AccessControlEntityMappingTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        // ORM 3 + var-exporter 8 usa i lazy object nativi di PHP 8.4; su PHP 8.3
+        // enableNativeLazyObjects() lancia. La validazione del mapping resta
+        // coperta quando la suite gira su 8.4+.
+        if (\PHP_VERSION_ID < 80400) {
+            self::markTestSkipped('La validazione del mapping ORM richiede PHP 8.4+ (lazy object nativi).');
+        }
+    }
+
     public function testOrmMappingIsValid(): void
     {
         $errors = (new SchemaValidator($this->entityManager()))->validateMapping();

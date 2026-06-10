@@ -9,7 +9,6 @@ final readonly class AccessControlConfig
         public bool $anonymousAccess,
         public string $superAdminRole,
         public bool $defaultAllow,
-        public bool $cacheEnabled,
     ) {
     }
 }
