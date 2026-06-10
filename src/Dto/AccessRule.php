@@ -1,13 +1,13 @@
-<?php 
+<?php
 
 namespace Fedale\AccessControlBundle\Dto;
 
 final readonly class AccessRule
 {
     public function __construct(
-	public int $id,
+        public int $id,
         public string $name,
-	public string $reason,
+        public string $reason,
         public string $path,
         public ?string $host,
         public array $roles,

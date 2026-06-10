@@ -1,6 +1,7 @@
 {
     "name": "fedale/access-control-bundle",
     "type": "symfony-bundle",
+    "license": "MIT",
     "autoload": {
         "psr-4": {
             "Fedale\\AccessControlBundle\\": "src/"
@@ -14,8 +15,10 @@
     "require": {
         "php": "^8.2",
         "psr/cache": "^3.0",
+        "psr/event-dispatcher": "^1.0",
         "symfony/config": "^6.4 || ^7.0",
         "symfony/dependency-injection": "^6.4 || ^7.0",
+        "symfony/event-dispatcher": "^6.4 || ^7.0",
         "symfony/http-foundation": "^6.4 || ^7.0",
         "symfony/http-kernel": "^6.4 || ^7.0",
         "symfony/security-core": "^6.4 || ^7.0",

@@ -13,6 +13,7 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\Container\ContainerInterface as PsrContainerInterface;
+use Psr\EventDispatcher\EventDispatcherInterface as PsrEventDispatcherInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -50,6 +51,18 @@ final class AccessControlKernelTest extends TestCase
 
         self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
         self::assertSame('Access denied', $response->getContent());
+    }
+
+    public function testDeniedJsonRequestReceivesJsonBody(): void
+    {
+        $response = $this->handle(
+            Request::create('/admin', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']),
+            rules: [$this->makeRule(path: '^/admin', allow: false)],
+        );
+
+        self::assertSame(Response::HTTP_FORBIDDEN, $response->getStatusCode());
+        self::assertStringContainsString('application/json', (string) $response->headers->get('Content-Type'));
+        self::assertSame(['error' => 'Access denied'], json_decode((string) $response->getContent(), true));
     }
 
     public function testMatchingAllowRuleLetsControllerRun(): void
@@ -181,6 +194,11 @@ final class AccessControlKernelTest extends TestCase
         $container->register(Security::class)
             ->setSynthetic(true)
             ->setPublic(true);
+
+        // In un'app reale lo fornisce FrameworkBundle; qui lo registriamo a mano
+        // perché il listener lo richiede per dispatchare AccessDeniedEvent.
+        $container->register('event_dispatcher', EventDispatcher::class)->setPublic(true);
+        $container->setAlias(PsrEventDispatcherInterface::class, 'event_dispatcher');
 
         $bundleConfig = $this->configToArray($config) + ['provider' => 'app.rules'];
 

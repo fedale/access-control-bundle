@@ -136,8 +136,36 @@ request it calls `AccessDecisionManager::decide()`, which evaluates:
    - user is **not authenticated** and `anonymous_access = false` → **deny**;
    - otherwise apply `default_policy` (`allow` → allow, `deny` → deny).
 
-When the decision is **deny**, the listener short-circuits the request with a
-`403 Forbidden` response whose body is `Access denied`.
+When the decision is **deny**, the listener dispatches an `AccessDeniedEvent` and then
+short-circuits the request with a `403 Forbidden` response. If no listener provides its own
+response, the body is **content-negotiated**: clients that send `Accept: application/json` get
+`{"error":"Access denied"}`, everyone else gets the plain text `Access denied`.
+
+> The bundle stays **outside** Symfony's firewall: a denied request always yields a `403`, it is
+> never redirected to the login page. Authentication-driven redirects remain the firewall's job —
+> this layer only answers "may this request proceed?".
+
+### Reacting to a denial (`AccessDeniedEvent`)
+
+To log denials, emit metrics, or return a custom response (a branded error page, a redirect, a
+different JSON shape), listen for `AccessDeniedEvent`. Setting a response on the event overrides
+the default one:
+
+```php
+use Fedale\AccessControlBundle\Event\AccessDeniedEvent;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+use Symfony\Component\HttpFoundation\Response;
+
+#[AsEventListener]
+final class AccessDeniedSubscriber
+{
+    public function __invoke(AccessDeniedEvent $event): void
+    {
+        // $event->getRequest() is available for inspection/logging.
+        $event->setResponse(new Response('Custom forbidden page', Response::HTTP_FORBIDDEN));
+    }
+}
+```
 
 ## Defining rules
 
@@ -337,6 +365,9 @@ Everything is wired through small contracts under `src/Contract/`, so you can ov
 | `AccessMatcherInterface`         | Pick the first matching rule for a request.     |
 | `AccessDecisionManagerInterface` | Turn a request into an allow/deny decision.     |
 
+On every denial the listener dispatches `AccessDeniedEvent`, so you can hook in logging, metrics
+or a custom response without replacing any of the above (see [Reacting to a denial](#reacting-to-a-denial-accessdeniedevent)).
+
 Default implementations live in `src/Matcher/`, `src/Security/` and `src/Cache/`. To replace
 one, register your own service aliased to the relevant interface.
 
@@ -352,5 +383,4 @@ a real `HttpKernel`, and ORM mapping validation.
 
 ## License & contributing
 
-No license is declared in `composer.json` yet — add one (e.g. `MIT`) before publishing.
-Issues and pull requests are welcome.
+Released under the [MIT License](LICENSE). Issues and pull requests are welcome.
