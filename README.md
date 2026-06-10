@@ -189,7 +189,7 @@ fields:
 |-----------|------------|--------------------------------------------------------------------------|
 | `id`      | int        | Identifier (from the source).                                            |
 | `name`    | string     | Human-readable label.                                                    |
-| `reason`  | string     | Optional explanation (e.g. why access is blocked).                       |
+| `reason`  | ?string    | Optional explanation (e.g. why access is blocked); `null` when unset.     |
 | `path`    | string     | **Regular expression** matched against the request path (e.g. `^/admin`).|
 | `host`    | ?string    | Optional **regular expression** matched against the host.                |
 | `roles`   | string[]   | Required roles; empty means "no role required".                          |
@@ -201,6 +201,14 @@ fields:
 
 Matching is delegated to Symfony's `ChainRequestMatcher`: `path` and `host` are treated as
 regular expressions, while `methods` and `ips` only constrain the request when non-empty.
+Invalid `path`/`host` regular expressions are rejected as soon as the rule is built, with an
+`InvalidArgumentException` naming the offending rule.
+
+> **Client IP behind a proxy.** The `ips` field matches against `Request::getClientIp()`. If your
+> app sits behind a reverse proxy or load balancer, configure Symfony's
+> [trusted proxies](https://symfony.com/doc/current/deployment/proxies.html)
+> (`framework.trusted_proxies` / `trusted_headers`) — otherwise `getClientIp()` returns the
+> proxy's address and your IP rules will match the wrong client.
 
 ## Rule sources (providers)
 
@@ -383,6 +391,27 @@ or a custom response without replacing any of the above (see [Reacting to a deni
 
 Default implementations live in `src/Matcher/`, `src/Security/` and `src/Cache/`. To replace
 one, register your own service aliased to the relevant interface.
+
+## Console
+
+List the effective rules as the bundle sees them (read-only, works with any provider):
+
+```bash
+php bin/console fedale:access-control:list
+```
+
+```
+ sort  id  name        path       host  methods  ips         roles       policy  active
+ 0     1   admin-area  ^/admin    *     *        *           ROLE_ADMIN  allow   yes
+ 10    2   block-int   ^/internal *     *        10.0.0.0/8  -           deny    yes
+```
+
+With the Doctrine provider only **active** rules are listed; with caching enabled you see the
+materialised (cached) list. Enabling/disabling rules is plain entity manipulation — see
+[Doctrine provider](#doctrine-default-provider).
+
+> A Symfony Profiler **data collector** (showing which rule matched and the resulting decision)
+> is a natural next extension but is not bundled yet, to keep the dependency surface small.
 
 ## Testing
 

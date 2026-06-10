@@ -20,7 +20,7 @@ trait RuleFactory
         return new AccessRule(
             id: $id,
             name: 'rule-' . $id,
-            reason: '',
+            reason: null,
             path: $path,
             host: $host,
             roles: $roles,

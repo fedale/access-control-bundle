@@ -77,7 +77,7 @@ class AccessControlEntity
         return new AccessRule(
 	    id: $this->id,
             name: $this->name,
-            reason: $this->reason ?? '',
+            reason: $this->reason,
             path: $this->path,
             host: $this->host,
             roles: $this->roles,

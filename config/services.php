@@ -1,5 +1,6 @@
 <?php
 
+use Fedale\AccessControlBundle\Command\ListRulesCommand;
 use Fedale\AccessControlBundle\Contract\AccessDecisionManagerInterface;
 use Fedale\AccessControlBundle\Contract\AccessMatcherInterface;
 use Fedale\AccessControlBundle\Contract\RuleRequestMatcherInterface;
@@ -31,4 +32,7 @@ return static function (ContainerConfigurator $container): void {
 
     // Listener kernel.request (registrato via attributo #[AsEventListener]).
     $services->set(AccessControlListener::class);
+
+    // Comando console di sola lettura (tag console.command via autoconfigure).
+    $services->set(ListRulesCommand::class);
 };

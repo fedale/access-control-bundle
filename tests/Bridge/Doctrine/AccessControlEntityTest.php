@@ -65,12 +65,12 @@ final class AccessControlEntityTest extends TestCase
         self::assertTrue($dto->active);
     }
 
-    public function testToDtoConvertsNullReasonToEmptyString(): void
+    public function testToDtoKeepsNullReasonAsNull(): void
     {
         $entity = (new AccessControlEntity())->setName('r')->setPath('^/');
         $this->setId($entity, 1);
 
-        self::assertSame('', $entity->toDto()->reason);
+        self::assertNull($entity->toDto()->reason);
     }
 
     public function testPrePersistSetsTimestampsAndPreUpdateKeepsCreatedAt(): void
