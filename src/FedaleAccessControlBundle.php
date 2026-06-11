@@ -47,6 +47,57 @@ final class FedaleAccessControlBundle extends AbstractBundle
             ->end();
     }
 
+    /**
+     * Registra automaticamente il mapping ORM dell'entita del bundle quando si
+     * usa il provider Doctrine, cosi l'app consumer non deve aggiungere una
+     * voce doctrine.orm.mappings che punta dentro vendor/. Viene saltato se
+     * DoctrineBundle non e' presente o se e' configurato un provider custom.
+     */
+    public function prependExtension(
+        ContainerConfigurator $container,
+        ContainerBuilder $builder,
+    ): void {
+        if (!$builder->hasExtension('doctrine')) {
+            return;
+        }
+
+        if (!$this->isDoctrineProvider($builder)) {
+            return;
+        }
+
+        $container->extension('doctrine', [
+            'orm' => [
+                'mappings' => [
+                    'FedaleAccessControl' => [
+                        'is_bundle' => false,
+                        'type' => 'attribute',
+                        'dir' => dirname(__DIR__) . '/src/Bridge/Doctrine/Entity',
+                        'prefix' => 'Fedale\AccessControlBundle\Bridge\Doctrine\Entity',
+                        'alias' => 'FedaleAccessControl',
+                    ],
+                ],
+            ],
+        ]);
+    }
+
+    /**
+     * Il provider e' Doctrine se non configurato (default) o se impostato
+     * esplicitamente a 'doctrine'. Legge la config grezza perche'
+     * prependExtension gira prima della risoluzione dell'estensione.
+     */
+    private function isDoctrineProvider(ContainerBuilder $builder): bool
+    {
+        $provider = 'doctrine';
+
+        foreach ($builder->getExtensionConfig('fedale_access_control') as $config) {
+            if (isset($config['provider'])) {
+                $provider = $config['provider'];
+            }
+        }
+
+        return 'doctrine' === $provider;
+    }
+
     public function loadExtension(
         array $config,
         ContainerConfigurator $container,
