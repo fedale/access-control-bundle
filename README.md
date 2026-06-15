@@ -234,6 +234,11 @@ The `provider` option selects which implementation is wired.
 With `provider: doctrine` the rules are read from the `access_control` table, mapped by the
 `AccessControlEntity`. Only **active** rules are returned, ordered by `sort`.
 
+The bundle **registers its own Doctrine ORM mapping automatically** (via `prependExtension`)
+when `provider: doctrine` and DoctrineBundle is installed — you do **not** need to add a
+`doctrine.orm.mappings` entry pointing into `vendor/` in your application. The mapping is
+skipped automatically if you switch to a custom provider.
+
 Create the schema with a migration (recommended):
 
 ```bash

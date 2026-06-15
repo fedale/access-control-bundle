@@ -1,6 +1,15 @@
 {
     "name": "fedale/access-control-bundle",
     "type": "symfony-bundle",
+    "description": "Symfony bundle for dynamic access control and authorization management",
+    "keywords": [
+        "symfony",
+        "bundle",
+        "acl",
+        "authorization",
+        "permissions",
+        "rbac"
+    ],
     "license": "MIT",
     "autoload": {
         "psr-4": {
@@ -34,5 +43,10 @@
     "suggest": {
         "doctrine/orm": "Necessario quando 'provider: doctrine' (sorgente regole di default)",
         "doctrine/doctrine-bundle": "Necessario quando 'provider: doctrine'"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.1-dev"
+        }
     }
 }
