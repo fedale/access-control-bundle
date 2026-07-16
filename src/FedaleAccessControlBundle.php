@@ -2,11 +2,14 @@
 
 namespace Fedale\AccessControlBundle;
 
+use Fedale\AccessControlBundle\Bridge\Api\Mapper\AccessRuleMapper;
+use Fedale\AccessControlBundle\Bridge\Api\Provider\ApiRuleProvider;
 use Fedale\AccessControlBundle\Bridge\Doctrine\Provider\DoctrineRuleProvider;
 use Fedale\AccessControlBundle\Cache\CachedRuleProvider;
 use Fedale\AccessControlBundle\Config\AccessControlConfig;
 use Fedale\AccessControlBundle\Contract\RuleProviderInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
@@ -38,9 +41,29 @@ final class FedaleAccessControlBundle extends AbstractBundle
                         ->integerNode('ttl')->defaultNull()->end()
                     ->end()
                 ->end()
-                // 'doctrine' = provider built-in, oppure l'id di un
+                // Usata solo quando provider: api.
+                ->arrayNode('api')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        // richiesto quando provider: api
+                        ->scalarNode('base_uri')->defaultNull()->end()
+                        ->scalarNode('endpoint')->defaultValue('/access-rules')->end()
+                        ->floatNode('timeout')->defaultValue(5.0)->end()
+                        ->arrayNode('auth')
+                            ->addDefaultsIfNotSet()
+                            ->children()
+                                // nome dell'header HTTP da inviare (es. 'Authorization',
+                                // 'X-Api-Key'); null = nessuna autenticazione
+                                ->scalarNode('header')->defaultNull()->end()
+                                // valore dell'header (es. 'Bearer <token>' o la api key grezza)
+                                ->scalarNode('value')->defaultNull()->end()
+                            ->end()
+                        ->end()
+                    ->end()
+                ->end()
+                // 'doctrine' | 'api' = provider built-in, oppure l'id di un
                 // servizio custom che implementa RuleProviderInterface
-                // (YAML, API, Mongo, ...).
+                // (YAML, Mongo, ...).
                 ->scalarNode('provider')
                     ->defaultValue('doctrine')
                 ->end()
@@ -119,6 +142,28 @@ final class FedaleAccessControlBundle extends AbstractBundle
         if ('doctrine' === $config['provider']) {
             $container->import(dirname(__DIR__) . '/config/doctrine.php');
             $innerId = DoctrineRuleProvider::class;
+        } elseif ('api' === $config['provider']) {
+            if (null === $config['api']['base_uri']) {
+                throw new InvalidConfigurationException(
+                    'fedale_access_control.api.base_uri e\' richiesto quando provider e\' "api".'
+                );
+            }
+
+            $container->import(dirname(__DIR__) . '/config/api.php');
+
+            $container->services()
+                ->set(ApiRuleProvider::class)
+                ->args([
+                    service('fedale_access_control.api.http_client'),
+                    service(AccessRuleMapper::class),
+                    $config['api']['base_uri'],
+                    $config['api']['endpoint'],
+                    $config['api']['auth']['header'],
+                    $config['api']['auth']['value'],
+                    $config['api']['timeout'],
+                ]);
+
+            $innerId = ApiRuleProvider::class;
         } else {
             $innerId = $config['provider'];
         }

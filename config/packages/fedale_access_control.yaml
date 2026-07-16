@@ -18,7 +18,17 @@ fedale_access_control:
     # secondi di validita; null = nessuna scadenza (invalidare il pool a mano)
     ttl: null
 
-  # 'doctrine' (built-in) oppure l'id di un servizio custom che
-  # implementa Fedale\AccessControlBundle\Contract\RuleProviderInterface
-  # (es. una sorgente YAML, API o Mongo).
+  # Usata solo quando provider: api.
+  api:
+    base_uri: 'https://rules.example.com'
+    endpoint: /access-rules
+    timeout: 5.0
+    auth:
+      header: Authorization
+      value: 'Bearer %env(ACCESS_CONTROL_API_TOKEN)%'
+
+  # 'doctrine' (built-in) | 'api' (built-in) oppure l'id di un servizio
+  # custom che implementa
+  # Fedale\AccessControlBundle\Contract\RuleProviderInterface
+  # (es. una sorgente YAML o Mongo).
   provider: doctrine

@@ -38,11 +38,13 @@
         "doctrine/doctrine-bundle": "^2.8",
         "doctrine/orm": "^2.14 || ^3.0",
         "phpunit/phpunit": "^11.0",
-        "symfony/cache": "^6.4 || ^7.0"
+        "symfony/cache": "^6.4 || ^7.0",
+        "symfony/http-client": "^6.4 || ^7.0"
     },
     "suggest": {
         "doctrine/orm": "Necessario quando 'provider: doctrine' (sorgente regole di default)",
-        "doctrine/doctrine-bundle": "Necessario quando 'provider: doctrine'"
+        "doctrine/doctrine-bundle": "Necessario quando 'provider: doctrine'",
+        "symfony/http-client": "Necessario quando 'provider: api'"
     },
     "extra": {
         "branch-alias": {

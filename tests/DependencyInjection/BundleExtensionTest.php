@@ -2,6 +2,8 @@
 
 namespace Fedale\AccessControlBundle\Tests\DependencyInjection;
 
+use Fedale\AccessControlBundle\Bridge\Api\Mapper\AccessRuleMapper;
+use Fedale\AccessControlBundle\Bridge\Api\Provider\ApiRuleProvider;
 use Fedale\AccessControlBundle\Bridge\Doctrine\Provider\DoctrineRuleProvider;
 use Fedale\AccessControlBundle\Cache\CachedRuleProvider;
 use Fedale\AccessControlBundle\Config\AccessControlConfig;
@@ -12,6 +14,7 @@ use Fedale\AccessControlBundle\Contract\RuleRequestMatcherInterface;
 use Fedale\AccessControlBundle\FedaleAccessControlBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 #[CoversClass(FedaleAccessControlBundle::class)]
@@ -87,6 +90,68 @@ final class BundleExtensionTest extends TestCase
         self::assertSame('app.my_rule_provider', (string) $args[0], 'inner provider custom');
         self::assertSame('app.my_pool', (string) $args[1]);
         self::assertSame(3600, $args[2]);
+    }
+
+    public function testApiProviderWiresApiRuleProviderAndSkipsDoctrine(): void
+    {
+        $container = $this->load([
+            'provider' => 'api',
+            'api' => ['base_uri' => 'https://rules.example.test'],
+            'cache' => ['enabled' => false],
+        ]);
+
+        self::assertSame(
+            ApiRuleProvider::class,
+            (string) $container->getAlias(RuleProviderInterface::class),
+        );
+        self::assertFalse($container->hasDefinition(DoctrineRuleProvider::class));
+    }
+
+    public function testApiProviderArgumentsAreConfigurable(): void
+    {
+        $container = $this->load([
+            'provider' => 'api',
+            'api' => [
+                'base_uri' => 'https://rules.example.test',
+                'endpoint' => '/custom-rules',
+                'timeout' => 2.5,
+                'auth' => ['header' => 'X-Api-Key', 'value' => 'secret'],
+            ],
+            'cache' => ['enabled' => false],
+        ]);
+
+        $args = $container->getDefinition(ApiRuleProvider::class)->getArguments();
+
+        self::assertSame('fedale_access_control.api.http_client', (string) $args[0]);
+        self::assertSame(AccessRuleMapper::class, (string) $args[1]);
+        self::assertSame('https://rules.example.test', $args[2]);
+        self::assertSame('/custom-rules', $args[3]);
+        self::assertSame('X-Api-Key', $args[4]);
+        self::assertSame('secret', $args[5]);
+        self::assertSame(2.5, $args[6]);
+    }
+
+    public function testApiProviderDefaultsForEndpointAndTimeout(): void
+    {
+        $container = $this->load([
+            'provider' => 'api',
+            'api' => ['base_uri' => 'https://rules.example.test'],
+            'cache' => ['enabled' => false],
+        ]);
+
+        $args = $container->getDefinition(ApiRuleProvider::class)->getArguments();
+
+        self::assertSame('/access-rules', $args[3]);
+        self::assertNull($args[4]);
+        self::assertNull($args[5]);
+        self::assertSame(5.0, $args[6]);
+    }
+
+    public function testApiProviderWithoutBaseUriThrows(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load(['provider' => 'api']);
     }
 
     public function testCoreServiceAliasesAreAlwaysWired(): void
