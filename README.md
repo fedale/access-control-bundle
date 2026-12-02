@@ -1,7 +1,7 @@
 # Fedale AccessControl Bundle
 
 [![PHP](https://img.shields.io/badge/php-%5E8.2-777bb4.svg)](https://www.php.net/)
-[![Symfony](https://img.shields.io/badge/symfony-%5E6.4%20%7C%7C%20%5E7.0-000000.svg)](https://symfony.com/)
+[![Symfony](https://img.shields.io/badge/symfony-%5E6.4%20%7C%7C%20%5E7.0%20%7C%7C%20%5E8.0-000000.svg)](https://symfony.com/)
 
 Rule-based HTTP access control for Symfony. The bundle inspects every incoming request and
 allows or denies it according to a set of rules matched on **path, host, HTTP method, client IP
@@ -24,7 +24,8 @@ keeps rule loading cheap.
 ## Requirements
 
 - PHP **8.2+**
-- Symfony **6.4** or **7.x** (`http-kernel`, `http-foundation`, `security-bundle`, `security-core`)
+- Symfony **6.4**, **7.x** or **8.x** (`http-kernel`, `http-foundation`, `security-bundle`, `security-core`);
+  Symfony 8 itself requires PHP 8.4+
 - `psr/cache` ^3.0
 - **Doctrine ORM** is only required when you use the default `doctrine` rule provider
   (`doctrine/orm`, `doctrine/doctrine-bundle`). It is a `require-dev`/`suggest` dependency, not a hard one.

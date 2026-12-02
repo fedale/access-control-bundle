@@ -250,7 +250,9 @@ final class AccessControlKernelTest extends TestCase
             /** @param string[] $granted */
             public function __construct(private readonly array $granted) {}
 
-            public function isGranted(mixed $attribute, mixed $subject = null): bool
+            // Symfony 8 adds a ?AccessDecision third parameter; "mixed" stays compatible with
+            // it and with 6.4/7.x, where AccessDecision does not exist.
+            public function isGranted(mixed $attribute, mixed $subject = null, mixed $accessDecision = null): bool
             {
                 return in_array($attribute, $this->granted, true);
             }
